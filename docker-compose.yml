@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5001
+      - NODE_ENV=production
+      - DATABASE_URL=mysql://root:password@mysql:3306/My-saas
+      - JWT_SECRET=your-super-secret-jwt-key
+    networks:
+      - mern-network
+    depends_on:
+      - mysql
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api:5000
+    networks:
+      - mern-network
+    depends_on:
+      - api
+
+  mysql:
+    image: mysql:8
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=My-saas
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - mern-network
+
+networks:
+  mern-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
